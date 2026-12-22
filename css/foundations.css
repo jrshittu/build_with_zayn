@@ -20,6 +20,8 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   min-width: 320px;
+  width: 100%;
+  overflow-x: hidden;
   color: var(--ink);
   background: var(--cream);
   font-family: "Manrope", sans-serif;
@@ -665,6 +667,24 @@ button { cursor: pointer; }
 .game-overlay-emoji { font-size: clamp(42px, 8vw, 72px); line-height: 1; animation: game-emoji-bounce 1.8s ease-in-out infinite; }
 .game-overlay strong { max-width: 22ch; font-size: clamp(20px, 4vw, 30px); letter-spacing: -1px; }
 .game-overlay > span:last-child { max-width: 38ch; color: var(--muted); font-size: 12px; font-weight: 700; }
+.scene-play-button {
+  min-width: 168px;
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 11px;
+  color: white;
+  background: var(--navy);
+  box-shadow: 0 5px 0 #403287;
+  font-size: 14px;
+  font-weight: 800;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.scene-play-button:hover {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 #403287;
+}
 .game-celebration {
   position: absolute;
   z-index: 3;
@@ -989,4 +1009,691 @@ button { cursor: pointer; }
   .touch-context-open { display: block; min-height: 38px; border: 1px solid var(--line); border-radius: 8px; background: white; font-size: 10px; font-weight: 800; }
   .unit-order-list { grid-template-columns: 1fr; }
   .unit-game-box { padding: 10px; }
+}
+
+/* Modern Foundations dashboard */
+:root {
+  --line: #e8e8f1;
+  --ink: #27294a;
+  --muted: #71738d;
+  --paper: #fffefa;
+  --cream: #f6f7fd;
+  --navy: #5a46b6;
+  --yellow: #ffd85a;
+  --coral: #ef7357;
+}
+
+body {
+  background:
+    radial-gradient(circle at 8% 5%, rgba(255, 216, 90, 0.15), transparent 24rem),
+    radial-gradient(circle at 92% 34%, rgba(105, 194, 196, 0.10), transparent 28rem),
+    #f4f5fb;
+}
+
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(239, 115, 87, 0.42);
+  outline-offset: 3px;
+}
+
+.topbar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  height: 76px;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr);
+  padding: 0 max(24px, calc((100vw - 1240px) / 2));
+  border-bottom: 1px solid rgba(39, 41, 74, 0.08);
+  background: rgba(255, 254, 250, 0.92);
+  backdrop-filter: blur(16px);
+}
+
+.brand {
+  font-size: 16px;
+  letter-spacing: -0.4px;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--ink);
+  border-radius: 13px;
+  box-shadow: 3px 3px 0 rgba(39, 41, 74, 0.12);
+  transform: rotate(-4deg);
+}
+
+.topbar nav {
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f7f7fb;
+}
+
+.topbar nav a {
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.topbar nav a.active {
+  color: white;
+  background: var(--navy);
+  box-shadow: 0 3px 0 #44358f;
+}
+
+.topbar nav a.active::after {
+  display: none;
+}
+
+.practice-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.practice-label::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #71c987;
+  box-shadow: 0 0 0 3px #dff2e4;
+}
+
+.practice-hero {
+  min-height: 440px;
+  grid-template-columns: minmax(0, 1.25fr) 330px;
+  gap: clamp(40px, 7vw, 90px);
+  padding: 58px max(24px, calc((100vw - 1240px) / 2));
+  border-bottom: 1px solid rgba(39, 41, 74, 0.08);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.24), transparent 55%),
+    #fff0ad;
+}
+
+.practice-hero .eyebrow {
+  margin-bottom: 18px;
+  color: #747055;
+}
+
+.practice-hero h1 {
+  max-width: 720px;
+  font-size: clamp(52px, 6.3vw, 78px);
+  line-height: 0.98;
+  letter-spacing: -5px;
+}
+
+.practice-hero h1 em {
+  color: var(--coral);
+  text-decoration-thickness: 4px;
+}
+
+.hero-copy > p:not(.eyebrow) {
+  max-width: 520px;
+  margin: 22px 0 26px;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.primary-button,
+.action-button {
+  min-height: 50px;
+  border-radius: 11px;
+  box-shadow: 0 5px 0 #403287;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.primary-button:hover,
+.action-button:hover {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 #403287;
+}
+
+.roadmap-score {
+  position: relative;
+  width: 330px;
+  padding: 20px;
+  border: 1px solid rgba(39, 41, 74, 0.10);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 12px 12px 0 rgba(255, 216, 90, 0.65);
+  transform: rotate(1deg);
+}
+
+.roadmap-score > p {
+  margin: 0 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+}
+
+.badge-ring {
+  width: 150px;
+  height: 150px;
+  border-width: 14px;
+  border-top-color: var(--coral);
+  background: #fff7dc;
+}
+
+.badge-ring strong {
+  font-size: 42px;
+}
+
+.score-lines {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.score-lines div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  background: #f4f3fb;
+  text-align: center;
+}
+
+.station-section,
+.roadmap-section {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 52px 24px;
+  border: 0;
+  background: transparent;
+}
+
+.station-section {
+  max-width: 1288px;
+  padding-top: 58px;
+  padding-bottom: 38px;
+}
+
+.section-heading {
+  align-items: end;
+  margin-bottom: 18px;
+}
+
+.section-heading .eyebrow {
+  justify-content: flex-start;
+  margin-bottom: 8px;
+  font-size: 9px;
+}
+
+.section-heading h2 {
+  font-size: clamp(30px, 4vw, 42px);
+  letter-spacing: -2.5px;
+}
+
+.unit-game-panel {
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid rgba(39, 41, 74, 0.10);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 20px 50px rgba(49, 48, 95, 0.08);
+}
+
+.unit-game-panel.playing {
+  border-color: rgba(239, 115, 87, 0.42);
+  box-shadow: 0 16px 42px rgba(49, 48, 95, 0.10), 0 0 0 3px rgba(239, 115, 87, 0.08);
+}
+
+.game-tag {
+  height: 29px;
+  border-radius: 8px;
+  letter-spacing: 0.7px;
+}
+
+.game-lives strong,
+.game-score strong {
+  font-family: "DM Mono", monospace;
+}
+
+.practice-stages {
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.practice-stages button {
+  min-height: 68px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fafafd;
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.practice-stages button:not(:disabled):hover {
+  border-color: #cbc9e1;
+  transform: translateY(-2px);
+}
+
+.practice-stages button.active {
+  border: 1px solid var(--coral);
+  background: #fff7df;
+  box-shadow: 0 4px 0 rgba(239, 115, 87, 0.16);
+}
+
+.game-control-bar {
+  align-items: center;
+  margin: 14px 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fafafd;
+}
+
+.game-setting select {
+  min-height: 40px;
+  border: 1px solid #dad9e8;
+  border-radius: 9px;
+  background: white;
+}
+
+.game-control-buttons button {
+  min-height: 40px;
+  border: 1px solid #dad9e8;
+  border-radius: 9px;
+  background: white;
+}
+
+.game-control-buttons #gamePlay {
+  border-color: var(--navy);
+  box-shadow: 0 4px 0 #403287;
+}
+
+.unit-game-box {
+  min-height: 54vh;
+  border: 1px solid #e5e5ef;
+  border-radius: 16px;
+  background:
+    linear-gradient(rgba(90, 70, 182, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90, 70, 182, 0.025) 1px, transparent 1px),
+    #f8f9fd;
+  background-size: 24px 24px;
+}
+
+.game-overlay {
+  border-radius: 15px;
+  background: rgba(255, 249, 225, 0.96);
+}
+
+.roadmap-section {
+  max-width: none;
+  padding: 58px max(24px, calc((100vw - 1240px) / 2));
+  border-top: 1px solid var(--line);
+  background: #eef0fb;
+}
+
+.roadmap-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.roadmap-card {
+  min-height: 228px;
+  border: 1px solid rgba(39, 41, 74, 0.10);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 20px rgba(49, 48, 95, 0.04);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.roadmap-card:not(.locked):hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(49, 48, 95, 0.10);
+}
+
+.roadmap-card:nth-child(7n + 1),
+.roadmap-card:nth-child(7n + 2),
+.roadmap-card:nth-child(7n + 3),
+.roadmap-card:nth-child(7n + 4),
+.roadmap-card:nth-child(7n + 5),
+.roadmap-card:nth-child(7n + 6),
+.roadmap-card:nth-child(7n) {
+  background: white;
+}
+
+.roadmap-card.complete {
+  border: 2px solid #61a650;
+  background: #fbfffa;
+}
+
+.roadmap-card.locked {
+  filter: saturate(0.65);
+  opacity: 0.58;
+}
+
+.roadmap-play {
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--navy);
+  box-shadow: 0 3px 0 #403287;
+}
+
+.roadmap-play:disabled {
+  box-shadow: none;
+}
+
+@media (max-width: 1080px) {
+  .roadmap-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .topbar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .topbar nav {
+    display: none;
+  }
+
+  .practice-hero {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .roadmap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: 68px;
+  }
+
+  .practice-label {
+    padding: 7px 9px;
+  }
+
+  .practice-hero {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    gap: 34px;
+    padding-top: 44px;
+    padding-bottom: 44px;
+  }
+
+  .practice-hero h1 {
+    font-size: clamp(44px, 13vw, 62px);
+    letter-spacing: -3.5px;
+  }
+
+  .roadmap-score {
+    width: 100%;
+    max-width: 380px;
+    justify-self: start;
+  }
+
+  .station-section,
+  .roadmap-section {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .unit-game-panel {
+    border-radius: 18px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .roadmap-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .brand {
+    min-width: 0;
+    gap: 7px;
+    font-size: 11px;
+  }
+
+  .brand > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+
+  .practice-label {
+    max-width: 92px;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .practice-label::before {
+    display: none;
+  }
+
+  .practice-hero {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .practice-hero h1 {
+    max-width: 100%;
+    font-size: clamp(38px, 12vw, 45px);
+    letter-spacing: -2.5px;
+  }
+
+  .hero-copy > p:not(.eyebrow) {
+    font-size: 14px;
+  }
+
+  .roadmap-score {
+    max-width: none;
+    padding: 16px;
+    box-shadow: 6px 6px 0 rgba(255,216,90,0.7);
+  }
+
+  .score-lines {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .score-lines div {
+    min-width: 0;
+  }
+
+  .badge-ring {
+    width: 132px;
+    height: 132px;
+  }
+
+  .station-section {
+    padding-top: 38px;
+  }
+
+  .section-heading {
+    width: 100%;
+  }
+
+  .section-heading h2 {
+    overflow-wrap: anywhere;
+  }
+
+  .roadmap-note {
+    max-width: 100%;
+  }
+
+  .game-header {
+    flex-wrap: wrap;
+  }
+
+  .game-header-stats {
+    min-width: 118px;
+  }
+
+  .unit-game-panel .game-header {
+    align-items: center;
+  }
+
+  .game-instruction {
+    line-height: 1.55;
+  }
+
+  .practice-stages {
+    grid-template-columns: 1fr;
+  }
+
+  .game-control-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .game-setting,
+  .game-setting select {
+    width: 100%;
+  }
+
+  .game-control-buttons {
+    grid-column: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .game-control-buttons button {
+    width: 100%;
+    min-width: 0;
+    padding: 0 7px;
+  }
+
+  #gameFullscreen {
+    grid-column: 1 / -1;
+  }
+
+  .game-header-stats {
+    align-items: flex-end;
+  }
+
+  .unit-game-box {
+    min-height: 360px;
+  }
+
+  .unit-game-panel {
+    padding: 12px;
+  }
+
+  .stage-play-area {
+    min-height: 330px;
+  }
+
+  .letter-rain {
+    height: 330px;
+    flex-basis: 330px;
+  }
+
+  .full-keyboard {
+    width: 100%;
+  }
+
+  .unit-quiz-options,
+  .shortcut-answer-grid,
+  .quiz-options,
+  .drag-folder-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .shortcut-answer,
+  .unit-quiz-answer,
+  .quiz-option {
+    min-height: 48px;
+  }
+
+  .drag-folder {
+    min-height: 88px;
+  }
+
+  .roadmap-card {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 360px) {
+  .topbar {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .practice-label {
+    max-width: 62px;
+  }
+
+  .practice-hero,
+  .station-section,
+  .roadmap-section {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .practice-hero h1 {
+    font-size: 36px;
+  }
+
+  .primary-button {
+    width: 100%;
+  }
+
+  .roadmap-score {
+    box-shadow: none;
+  }
+
+  .badge-ring {
+    width: 118px;
+    height: 118px;
+  }
+
+  .badge-ring strong {
+    font-size: 36px;
+  }
+
+  .game-tag {
+    max-width: 100%;
+  }
+
+  .game-header-stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .game-control-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  #gameFullscreen {
+    grid-column: 1;
+  }
 }

@@ -740,15 +740,19 @@ function formatTime(seconds) {
 }
 
 function setGameControlState() {
+  let playLabel;
   if (gamePaused) {
-    gamePlayButton.textContent = "▶ Resume";
+    playLabel = "▶ Resume";
   } else if (gameRunning) {
-    gamePlayButton.textContent = "↻ Restart";
+    playLabel = "↻ Restart";
   } else if (levelFinished) {
-    gamePlayButton.textContent = gameEndReason === "out-of-lives" ? "↻ Retry" : "▶ Play again";
+    playLabel = gameEndReason === "out-of-lives" ? "↻ Retry" : "▶ Play again";
   } else {
-    gamePlayButton.textContent = "▶ Start game";
+    playLabel = "▶ Start game";
   }
+  gamePlayButton.textContent = playLabel;
+  const scenePlayButton = gameBox.querySelector(".scene-play-button");
+  if (scenePlayButton) scenePlayButton.textContent = playLabel;
   gamePauseButton.disabled = !gameRunning;
   gameFinishButton.disabled = !gameRunning && !gamePaused;
   const hasNextUnit = currentUnit !== null && currentUnit < units.length - 1;
@@ -826,11 +830,18 @@ function endCurrentGame(message, reason = "finished") {
 }
 
 function showGameOverlay(title, message, emoji = "🎮") {
+  gameBox.inert = false;
   const overlay = document.createElement("div");
   overlay.className = "game-overlay";
   overlay.innerHTML =
     `<span class="game-overlay-emoji" aria-hidden="true">${emoji}</span>` +
     `<strong>${title}</strong><span>${message}</span>`;
+  const playButton = document.createElement("button");
+  playButton.type = "button";
+  playButton.className = "scene-play-button";
+  playButton.textContent = "▶ Start game";
+  playButton.addEventListener("click", () => gamePlayButton.click());
+  overlay.appendChild(playButton);
   gameBox.appendChild(overlay);
 }
 
@@ -1828,11 +1839,7 @@ function drawQuestionStage(questions, instruction) {
   const renderQuestion = () => {
     quizArea.replaceChildren();
     if (quizIndex >= questions.length) {
-      const completedMessage = document.createElement("p");
-      completedMessage.className = "stage-prompt";
-      completedMessage.textContent =
-        `You answered all ${questions.length} unique questions. Review your score while the timer runs.`;
-      quizArea.appendChild(completedMessage);
+      passCurrentLevel();
       return;
     }
     const sourceQuestion = questions[quizIndex];

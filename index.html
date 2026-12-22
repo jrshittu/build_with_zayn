@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-ui-mode="balanced">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="BuildWithZayn is a playful coding curriculum for kids ages 6 to 16."
+      content="Build computer confidence with playful, self-paced typing, mouse and file activities for kids."
     />
-    <title>BuildWithZayn — Make it. Try it. Share it.</title>
+    <title>BuildWithZayn — Learn by making</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,262 +18,92 @@
   </head>
   <body>
     <div class="page-shell">
-      <header class="topbar">
-        <a class="brand" href="#" aria-label="BuildWithZayn home">
-          <span class="brand-mark" aria-hidden="true">
-            <span>&lt;/&gt;</span>
-          </span>
+      <header class="site-header">
+        <a class="brand" href="index.html" aria-label="BuildWithZayn home">
+          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
           <span>BuildWithZayn</span>
         </a>
-
-        <nav class="main-nav" aria-label="Main navigation">
-          <a class="active" href="pages/foundations.html">Practise</a>
-        </nav>
-
-        <div class="header-actions">
-          <button class="mode-toggle" id="modeToggle" type="button" aria-label="Change age mode">
-            <span id="modeLabel">Explorer</span>
-          </button>
-        </div>
+        <a class="header-link" href="pages/curriculum.html">
+          Curriculum <span aria-hidden="true">→</span>
+        </a>
       </header>
 
       <main>
-        <section class="foundations-entry" id="foundations">
-          <div>
-            <p class="eyebrow"><span></span> 48 hours of foundations</p>
-            <h2>Train typing, mouse, files and computer basics.</h2>
-          </div>
-          <a class="scratch-link-button" href="pages/foundations.html">Open practice hub</a>
-        </section>
-
-        <section class="foundations-section" id="foundationsLab" style="display: none;">
-          <div class="section-heading">
-            <div>
-            <p class="eyebrow"><span></span> Foundations lab</p>
-            <h2>Train your tools</h2>
-            </div>
-            <button class="scratch-link-button" id="scratchLinkButton" type="button">ScratchJr projects</button>
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span aria-hidden="true"></span> A friendly place to start</p>
+            <h1 id="hero-title">Learn the little things that make <em>big ideas</em> possible.</h1>
+            <p class="hero-description">
+              Build confidence with typing, mouse skills and computer basics through playful,
+              hands-on practice.
+            </p>
+            <a class="primary-link" href="pages/foundations.html">
+              Start practicing <span aria-hidden="true">→</span>
+            </a>
+            <p class="hero-note">Go at your own pace. Every small win counts.</p>
           </div>
 
-          <div class="training-tabs" role="tablist" aria-label="Training games">
-            <button class="training-tab active" type="button" role="tab" aria-selected="true" data-tab="typing">
-            Typing
-            </button>
-            <button class="training-tab" type="button" role="tab" aria-selected="false" data-tab="mouse">
-            Mouse
-            </button>
-            <button class="training-tab" type="button" role="tab" aria-selected="false" data-tab="files">
-            Digital files
-            </button>
-            <button class="training-tab" type="button" role="tab" aria-selected="false" data-tab="quiz">
-            Quick quiz
-            </button>
-          </div>
-
-          <div class="training-panel active" id="typingPanel" role="tabpanel">
-            <div class="typing-game">
-            <div class="game-toolbar">
-              <div>
-                <span class="activity-type">TYPING DRILL</span>
-                <h3>Catch the home-row letters</h3>
-              </div>
-              <div class="game-score">
-                <span>Score</span>
-                <strong id="typingScore">0</strong>
-              </div>
+          <div class="practice-card" aria-label="A preview of keyboard practice">
+            <div class="card-topline">
+              <span class="card-label">YOUR FIRST MINI-MISSION</span>
+              <span class="sparkle" aria-hidden="true">✦</span>
             </div>
-            <p id="typingPrompt">Press the matching key on your keyboard.</p>
-            <div class="letter-target" id="letterTarget" aria-live="polite">F</div>
-            <div class="keyboard" aria-label="Keyboard practice">
-              <div class="key-row">
-                <span>Q</span><span>W</span><span>E</span><span>R</span><span>T</span><span>Y</span><span>U</span><span>I</span><span>O</span><span>P</span>
-              </div>
-              <div class="key-row home-row">
-                <span>A</span><span>S</span><span>D</span><span class="left-home">F</span><span>G</span><span>H</span><span class="right-home">J</span><span>K</span><span>L</span>
-              </div>
+            <div class="key-preview" aria-hidden="true">
+              <span class="key key-muted">A</span>
+              <span class="key key-muted">S</span>
+              <span class="key key-muted">D</span>
+              <span class="key key-target">F</span>
+              <span class="key key-muted">J</span>
+              <span class="key key-muted">K</span>
+              <span class="key key-muted">L</span>
             </div>
-            <div class="game-actions">
-              <button class="hint-button" id="typingHint" type="button">Hint</button>
-              <button class="check-button" id="typingRestart" type="button">Start again</button>
+            <p class="mission-title">Find your home row</p>
+            <p class="mission-caption">Type a letter. Catch a star. Keep going.</p>
+            <div class="mission-progress" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
             </div>
-            <p class="feedback" id="typingFeedback" role="status" aria-live="polite"></p>
-            </div>
-          </div>
-
-          <div class="training-panel" id="mousePanel" role="tabpanel" hidden>
-            <div class="mouse-game">
-            <div class="game-toolbar">
-              <div>
-                <span class="activity-type">MOUSE TARGET</span>
-                <h3>Hit 10 moving targets</h3>
-              </div>
-              <div class="game-score">
-                <span>Hits</span>
-                <strong id="mouseScore">0 / 10</strong>
-              </div>
-            </div>
-            <div class="mouse-arena" id="mouseArena" aria-label="Mouse target game">
-              <button class="mouse-target" id="mouseTarget" type="button" aria-label="Hit target">★</button>
-              <p id="mouseMessage">Click Start, then hit the star.</p>
-            </div>
-            <div class="game-actions">
-              <button class="hint-button" id="mouseHint" type="button">Hint</button>
-              <button class="check-button" id="mouseStart" type="button">Start game</button>
-            </div>
-            <p class="feedback" id="mouseFeedback" role="status" aria-live="polite"></p>
-            </div>
-          </div>
-
-          <div class="training-panel" id="filesPanel" role="tabpanel" hidden>
-            <div class="file-game">
-            <div class="game-toolbar">
-              <div>
-                <span class="activity-type">DRAG &amp; DROP</span>
-                <h3>Save the picture</h3>
-              </div>
-              <span class="skill-id">digital.files</span>
-            </div>
-            <p>Move the drawing into the <strong>My Projects</strong> folder.</p>
-            <div class="file-desktop">
-              <button class="file-item" id="drawingFile" type="button" draggable="true">
-                <span>▧</span>
-                <strong>my-drawing</strong>
-              </button>
-              <button class="folder-item" id="projectsFolder" type="button">
-                <span>▰</span>
-                <strong>My Projects</strong>
-              </button>
-            </div>
-            <div class="game-actions">
-              <button class="hint-button" id="fileHint" type="button">Hint</button>
-            </div>
-            <p class="feedback" id="fileFeedback" role="status" aria-live="polite"></p>
-            </div>
-          </div>
-
-          <div class="training-panel" id="quizPanel" role="tabpanel" hidden>
-            <div class="quiz-game">
-            <div class="game-toolbar">
-              <div>
-                <span class="activity-type">MCQ QUIZ</span>
-                <h3>What did you learn?</h3>
-              </div>
-              <div class="game-score">
-                <span>Progress</span>
-                <strong id="quizProgress">0 / 5</strong>
-              </div>
-            </div>
-            <div id="quizQuestion"></div>
-            <div class="quiz-options" id="quizOptions"></div>
-            <p class="feedback" id="quizFeedback" role="status" aria-live="polite"></p>
-            <div class="game-actions">
-              <button class="hint-button" id="quizHint" type="button">Hint</button>
-            </div>
-            </div>
+            <span class="card-doodle" aria-hidden="true">✳</span>
           </div>
         </section>
 
-        <section class="level-section" aria-labelledby="levelHeading">
-          <div class="section-heading compact">
-            <div>
-              <p class="eyebrow"><span></span> Your journey</p>
-              <h2 id="levelHeading">All build levels</h2>
-            </div>
+        <section class="essentials" aria-labelledby="essentials-title">
+          <div class="essentials-heading">
+            <p class="eyebrow"><span aria-hidden="true"></span> Start with the essentials</p>
+            <h2 id="essentials-title">Practice real computer skills.</h2>
           </div>
-          <div class="level-track" id="levelTrack">
-            <button class="level-card complete" type="button" data-level="0">
-              <span class="level-number">0</span>
-              <span class="level-status">✓</span>
-              <strong>Foundations</strong>
-              <small>6–8 · Sprout</small>
-            </button>
-            <button class="level-card complete" type="button" data-level="1">
-              <span class="level-number">1</span>
-              <span class="level-status">✓</span>
-              <strong>First Encounters</strong>
-              <small>6–9 · Sprout</small>
-            </button>
-            <button class="level-card current" type="button" data-level="2">
-              <span class="level-number">2</span>
-              <span class="level-status">NOW</span>
-              <strong>Block Building</strong>
-              <small>8–11 · Explorer</small>
-            </button>
-            <button class="level-card locked" type="button" data-level="3" aria-disabled="true">
-              <span class="level-number">3</span>
-              <span class="level-status">LOCKED</span>
-              <strong>Web &amp; Text</strong>
-              <small>10–12 · Builder</small>
-            </button>
-            <button class="level-card locked" type="button" data-level="4" aria-disabled="true">
-              <span class="level-number">4</span>
-              <span class="level-status">LOCKED</span>
-              <strong>Text Fluency</strong>
-              <small>11–14 · Maker</small>
-            </button>
-            <button class="level-card locked" type="button" data-level="5" aria-disabled="true">
-              <span class="level-number">5</span>
-              <span class="level-status">LOCKED</span>
-              <strong>Specialization</strong>
-              <small>13–16 · Maker</small>
-            </button>
+          <div class="skill-list">
+            <a class="skill" href="pages/foundations.html" aria-label="Practice typing">
+              <span class="skill-icon typing-icon" aria-hidden="true">⌨</span>
+              <div>
+                <h3>Typing</h3>
+                <p>Get to know the keys, one letter at a time.</p>
+              </div>
+            </a>
+            <a class="skill" href="pages/foundations.html" aria-label="Practice mouse skills">
+              <span class="skill-icon mouse-icon" aria-hidden="true">↖</span>
+              <div>
+                <h3>Mouse skills</h3>
+                <p>Build confidence with clicking and aiming.</p>
+              </div>
+            </a>
+            <a class="skill" href="pages/foundations.html" aria-label="Practice files and computer basics">
+              <span class="skill-icon files-icon" aria-hidden="true">▰</span>
+              <div>
+                <h3>Files &amp; basics</h3>
+                <p>Learn how to save, find and organize your work.</p>
+              </div>
+            </a>
           </div>
         </section>
       </main>
 
-      <footer>
+      <footer class="site-footer">
+        <a class="brand footer-brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span>BuildWithZayn</span>
+        </a>
         <p>Make it. Try it. Share it.</p>
-        <p>© 2026 BuildWithZayn</p>
       </footer>
     </div>
-
-    <dialog id="scratchDialog">
-      <form method="dialog">
-        <div class="dialog-heading">
-          <div>
-            <p class="eyebrow"><span></span> External project library</p>
-            <h2>Open ScratchJr projects?</h2>
-          </div>
-          <button class="dialog-close" value="cancel" aria-label="Close">×</button>
-        </div>
-        <p class="dialog-copy">
-          This opens the KidsHacking ScratchJr project library on GitHub. Ask a parent or teacher before leaving this page.
-        </p>
-        <div class="dialog-actions">
-          <button class="hint-button" value="cancel">Stay here</button>
-          <a class="check-button dialog-link" href="https://github.com/KidsHacking/ScratchJr/tree/master" target="_blank" rel="noopener noreferrer">
-            Open projects
-          </a>
-        </div>
-      </form>
-    </dialog>
-
-    <dialog id="modeDialog">
-      <form method="dialog">
-        <div class="dialog-heading">
-          <div>
-            <p class="eyebrow"><span></span> Choose a mode</p>
-            <h2>How should the site feel?</h2>
-          </div>
-          <button class="dialog-close" value="cancel" aria-label="Close">×</button>
-        </div>
-        <div class="mode-options">
-          <button type="button" data-mode="fun">
-            <strong>Sprout</strong>
-            <small>Big buttons &amp; playful</small>
-          </button>
-          <button class="selected" type="button" data-mode="balanced">
-            <strong>Explorer</strong>
-            <small>Clear &amp; balanced</small>
-          </button>
-          <button type="button" data-mode="pro">
-            <strong>Maker</strong>
-            <small>Compact &amp; focused</small>
-          </button>
-        </div>
-      </form>
-    </dialog>
-
-    <script src="js/script.js"></script>
   </body>
 </html>
