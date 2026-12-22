@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-ui-mode="balanced">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A colorful, self-paced keyboard, mouse and computer practice path for kids." />
+    <title>Foundations Practice — BuildWithZayn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/foundations.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../index.html" aria-label="BuildWithZayn home">
+        <span class="brand-mark">&lt;/&gt;</span>
+        <span>BuildWithZayn</span>
+      </a>
+      <nav aria-label="Practice navigation">
+        <a href="../index.html">Journey</a>
+        <a class="active" href="foundations.html">Practice hub</a>
+      </nav>
+      <span class="practice-label">Practice hub</span>
+    </header>
+
+    <main>
+      <section class="practice-hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Level 0 · Ages 6–8</p>
+          <h1>Practice at your pace.<br /><em>Get hands-on.</em></h1>
+          <p>Play, repeat and build confidence with the real tools you use to make things.</p>
+          <div class="hero-actions">
+            <button class="primary-button" id="startPractice" type="button">Start with typing <span>→</span></button>
+          </div>
+        </div>
+        <aside class="roadmap-score">
+          <p>Your Foundations progress</p>
+          <div class="badge-ring" role="img" aria-label="0 of 15 units complete">
+            <strong id="unitsDone">0</strong>
+            <span>/ <span id="unitTotal">15</span> units</span>
+          </div>
+          <div class="score-lines">
+            <div><span>Typing</span><strong id="typingStars">0 ★</strong></div>
+            <div><span>Mouse</span><strong id="mouseStars">0 ★</strong></div>
+            <div><span>Computer</span><strong id="computerStars">0 ★</strong></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="station-section" id="practiceStation">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Your current game</p>
+            <h2 id="activeGameTitle">Fruit Keyboard Dash</h2>
+          </div>
+        </div>
+
+        <div class="unit-game-panel">
+          <div class="game-header">
+            <span class="game-tag" id="activeGameType">KEYBOARD ARCADE</span>
+            <div class="game-header-stats">
+              <div class="game-score"><span>Score</span><strong id="activeGameScore">0 / 5</strong></div>
+              <div class="game-lives"><span>Lives</span><strong id="activeGameLives" aria-label="5 lives">♥ ♥ ♥ ♥ ♥</strong></div>
+            </div>
+          </div>
+          <p class="game-instruction" id="activeGameDescription"></p>
+          <div class="practice-stages" id="practiceStages" aria-label="Three-stage practice path">
+            <button type="button" data-stage="0"><span>1</span><strong>Practice</strong><small>Learn</small></button>
+            <button type="button" data-stage="1"><span>2</span><strong>Challenge</strong><small>Improve</small></button>
+            <button type="button" data-stage="2"><span>3</span><strong>Quiz</strong><small>Finish</small></button>
+          </div>
+          <div class="game-control-bar">
+            <label class="game-setting">
+              <span>Game timer</span>
+              <select id="gameTimer" aria-label="Game timer">
+                <option value="30">30 seconds</option>
+                <option value="60" selected>60 seconds</option>
+                <option value="120">2 minutes</option>
+                <option value="1200">20 minutes</option>
+              </select>
+            </label>
+            <label class="game-setting">
+              <span>Difficulty level</span>
+              <select id="gameDifficulty" aria-label="Game difficulty">
+                <option value="easy">Easy</option>
+                <option value="speed">Speed</option>
+                <option value="hard">Hard</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </label>
+            <p class="game-best">Highest score <strong id="activeGameBest">0</strong></p>
+            <p class="game-time" id="gameTimeLeft" role="timer" aria-live="off">60s</p>
+            <div class="game-control-buttons">
+              <button id="gamePlay" type="button">▶ Play</button>
+              <button id="gamePause" type="button">Ⅱ Pause</button>
+              <button id="gameFinish" type="button">■ Finish</button>
+              <button id="gameNext" type="button" hidden>Next level →</button>
+              <button id="gameFullscreen" type="button" aria-pressed="false">⛶ Full screen</button>
+            </div>
+          </div>
+          <div class="unit-game-box" id="unitGameBox"></div>
+          <p class="game-feedback" id="unitGameFeedback" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="roadmap-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Self-paced Foundations path</p>
+            <h2 id="roadmapTitle">15 games. One level at a time.</h2>
+          </div>
+          <p class="roadmap-note">Pass a level to unlock the next, then choose when to move on.</p>
+        </div>
+        <div class="roadmap-grid" id="roadmapGrid"></div>
+      </section>
+
+    </main>
+
+    <script src="../js/foundations.js"></script>
+  </body>
+</html>
