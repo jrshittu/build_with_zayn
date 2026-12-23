@@ -362,6 +362,32 @@ function isChallengeStage() {
   return currentStage === 1;
 }
 
+function getQuizQuestionTotal(unit, stage = currentStage) {
+  if (!unit) return 0;
+  if (stage === 2) return getReviewQuestions(unit).length;
+  if (stage === 1) return getChallengeQuestions(unit).length;
+  return 0;
+}
+
+function failQuizAttempt(reason) {
+  levelFinished = true;
+  levelPassed = false;
+  gameEndReason = "quiz-failed";
+  gameRunning = false;
+  gamePaused = false;
+  stopCurrentGame();
+  gamePanel.classList.remove("paused", "playing");
+  showGameOverlay(
+    currentStage === 2 ? "Quiz failed — 70% pass mark" : "Challenge failed — 70% pass mark",
+    reason,
+    "❌",
+    "↻ Retake"
+  );
+  gameFeedback.textContent = reason;
+  gameFeedback.className = "game-feedback error";
+  setGameControlState();
+}
+
 let currentUnit = null;
 let currentStage = 0;
 let currentScore = 0;
@@ -385,6 +411,8 @@ let memoryInput = [];
 let selectedPaint = "#e86d4b";
 let levelFinished = false;
 let highScoreCelebrated = false;
+let keyboardSpawnedDrops = 0;
+let keyboardCaughtDrops = 0;
 
 const difficultySettings = {
   easy: { goalFactor: 0.5, fallTime: 7, fruitCount: 1, lives: 5, memoryLength: 3 },
@@ -471,25 +499,41 @@ function getReviewQuestions(unit) {
   }
 
   if (unit.type === "keys" && unit.targets?.length) {
-    const choices = unit.targets.every((key) => /^\d$/.test(key))
-      ? ["@", "?", "&"]
-      : ["1", "?", "&"];
-    return unit.targets.flatMap((target, index) => {
-      const neighborIndex = index === unit.targets.length - 1 ? index - 1 : index + 1;
-      const neighbor = unit.targets[neighborIndex];
+    const numericTargets = unit.targets.every((key) => /^\d$/.test(key));
+    if (numericTargets) {
       return [
-        {
-          prompt: `Which key should you press when this target appears: ${target}?`,
-          answers: [target, ...choices.slice(0, 2)],
-          correct: 0,
-        },
-        {
-          prompt: `In this target sequence, what comes ${index === unit.targets.length - 1 ? "before" : "after"} ${target}?`,
-          answers: [neighbor, ...unit.targets.filter((key) => key !== neighbor).slice(0, 2)],
-          correct: 0,
-        },
+        { prompt: "A code is _5_. Which pair fills the blanks if the digits run outward from 5?", answers: ["3 and 4", "4 and 6", "6 and 7"], correct: 1 },
+        { prompt: "Which is the smallest number in 0–9?", answers: ["0", "1", "9"], correct: 0 },
+        { prompt: "On a keyboard, which hand usually types 4 and 5 on the top number row?", answers: ["Left hand", "Right hand", "Neither hand"], correct: 0 },
+        { prompt: "A semicolon (;) is not a number. Where is it usually found?", answers: ["On the letter home row", "Inside the number pad", "On the spacebar"], correct: 0 },
+        { prompt: "Which statement about 0–9 is true?", answers: ["They are ten digits", "They are ten letters", "They are punctuation only"], correct: 0 },
+        { prompt: "Which number sits between 3 and 5?", answers: ["4", "2", "6"], correct: 0 },
+        { prompt: "To type a colon (:), which punctuation key is shifted?", answers: [";", "=", "7"], correct: 0 },
+        { prompt: "Which pair are both on the left side of a US keyboard's number row?", answers: ["1 and 5", "7 and 9", "8 and 0"], correct: 0 },
+        { prompt: "What is 9 - 4?", answers: ["5", "4", "6"], correct: 0 },
+        { prompt: "Which key is normally below the semicolon on some layouts?", answers: ["L", "Z", "/"], correct: 0 },
+        { prompt: "You need to type 20. How many number keys are in that sequence?", answers: ["2", "3", "1"], correct: 0 },
+        { prompt: "Which digits are even?", answers: ["0, 2, 4, 6, 8", "1, 3, 5, 7, 9", "0, 1, 2, 3, 4"], correct: 0 },
+        { prompt: "In a passcode, 1, 2, 3 is different from 3, 2, 1 because…", answers: ["The order matters", "The digits are different", "Both sequences are always equal"], correct: 0 },
+        { prompt: "Which key is a symbol, not a number?", answers: [";", "7", "0"], correct: 0 },
       ];
-    });
+    }
+    return [
+      { prompt: "On a standard US keyboard, where does the main letter typing position live?", answers: ["Home row", "Number row", "Function-row only"], correct: 0 },
+      { prompt: "ASDF is grouped on which side?", answers: ["Left hand", "Right hand", "Both hands split"], correct: 0 },
+      { prompt: "JKL; is grouped on which side?", answers: ["Right hand", "Left hand", "Only a number pad"], correct: 0 },
+      { prompt: "Which key is punctuation rather than a letter in ASDFJKL;?", answers: [";", "J", "F"], correct: 0 },
+      { prompt: "Which two keys commonly have touch bumps for index-finger placement?", answers: ["F and J", "A and S", "K and L"], correct: 0 },
+      { prompt: "Which fingers normally rest on F and J?", answers: ["Left and right index fingers", "Both pinkies", "Left and right middle fingers"], correct: 0 },
+      { prompt: "A and ; are at opposite ends of the main home row. Which hands type them?", answers: ["Left and right", "Both left", "Both right"], correct: 0 },
+      { prompt: "To type a colon (:), which key is commonly shifted?", answers: [";", "A", "J"], correct: 0 },
+      { prompt: "Which set contains only left-hand home-row keys?", answers: ["A, S, D, F", "J, K, L, ;", "Q, W, E, R"], correct: 0 },
+      { prompt: "Which set contains only right-hand home-row keys?", answers: ["J, K, L, ;", "A, S, D, F", "Z, X, C, V"], correct: 0 },
+      { prompt: "In touch typing, K is normally assigned to the…", answers: ["Right middle finger", "Right ring finger", "Right pinky"], correct: 0 },
+      { prompt: "If F and J are the index-finger anchors, what is the main benefit?", answers: ["You can find the home position without looking", "The keyboard becomes a number pad", "Every key uses one finger"], correct: 0 },
+      { prompt: "S and L sit in the home-row groups. Which fingers usually handle them?", answers: ["Ring fingers", "Index fingers", "Thumbs"], correct: 0 },
+      { prompt: "Which statement about ASDFJKL; is true?", answers: ["The letters/punctuation are arranged across left and right hands", "All of it is the top letter row", "It contains only symbols"], correct: 0 },
+    ];
   }
 
   if (unit.type === "order" && unit.items?.length > 1) {
@@ -621,26 +665,33 @@ function getChallengeQuestions(unit) {
   }
 
   if (unit.type === "keys" && unit.targets?.length) {
-    const distractors = unit.targets.every((key) => /^\d$/.test(key))
-      ? ["@", "?", "&"]
-      : ["1", "?", "&"];
-    const targets = getStageItems(unit.targets);
-    return targets.flatMap((target, index) => {
-      const neighborIndex = index === targets.length - 1 ? index - 1 : index + 1;
-      const neighbor = targets[neighborIndex];
+    const numericTargets = unit.targets.every((key) => /^\d$/.test(key));
+    if (numericTargets) {
       return [
-        {
-          prompt: `Challenge: identify the exact target key ${target}.`,
-          answers: [target, ...distractors.slice(0, 2)],
-          correct: 0,
-        },
-        {
-          prompt: `In this challenge set, what target comes ${index === targets.length - 1 ? "before" : "after"} ${target}?`,
-          answers: [neighbor, ...targets.filter((key) => key !== neighbor).slice(0, 2)],
-          correct: 0,
-        },
+        { prompt: "A passcode 104 changes if 014 is used. Which property differs?", answers: ["Digit order", "Key size", "Screen color"], correct: 0 },
+        { prompt: "Which key combination could require a modifier plus a number?", answers: ["Shift + 1", "A + S", "F + J"], correct: 0 },
+        { prompt: "What is the decimal difference between 8 and 3?", answers: ["5", "11", "3"], correct: 0 },
+        { prompt: "On a US keyboard, Shift + ; produces…", answers: ["Colon (:)", "Semicolon (;)", "A number"], correct: 0 },
+        { prompt: "Which digit is on neither side of 5 as an immediate neighbor?", answers: ["8", "4", "6"], correct: 0 },
+        { prompt: "Which pair sums to 10?", answers: ["4 and 6", "3 and 8", "5 and 6"], correct: 0 },
+        { prompt: "Which row should contain 5 on a standard keyboard?", answers: ["Number row", "Main letter home row", "Spacebar"], correct: 0 },
+        { prompt: "Which sequence is ascending?", answers: ["2, 4, 6", "6, 4, 2", "3, 9, 1"], correct: 0 },
+        { prompt: "If 0 means none, 10 means…", answers: ["A complete set of ten plus none", "A letter", "A punctuation mark"], correct: 0 },
+        { prompt: "Which of these is a symbol pair?", answers: ["; and :", "1 and 2", "A and B"], correct: 0 },
       ];
-    });
+    }
+    return [
+      { prompt: "You need to use A and ; in one shortcut-free phrase. Which hands do the work?", answers: ["One left, one right", "Both left", "Both right"], correct: 0 },
+      { prompt: "F and J have touch bumps. What should you do when reaching the home position?", answers: ["Find both anchors, then place the remaining fingers", "Look for every key", "Start from the top number row"], correct: 0 },
+      { prompt: "Which finger is the exception to the rule that index fingers handle F and J?", answers: ["Neither; F and J normally use index fingers", "Every finger also handles F", "Thumbs handle J"], correct: 0 },
+      { prompt: "K and L are on the right; how are they normally assigned?", answers: ["Middle then ring fingers", "Index then pinky", "Ring then index"], correct: 0 },
+      { prompt: "Why might a touch typist keep wrists off the keyboard edge?", answers: ["To preserve a relaxed, repeatable position", "To make every key harder", "To remove the home row"], correct: 0 },
+      { prompt: "Which key is shifted to make a colon?", answers: [";", "L", "S"], correct: 0 },
+      { prompt: "A user types ASDF but wants JKL;. What changed?", answers: ["The hand used", "The keyboard row", "The number pad"], correct: 0 },
+      { prompt: "S and L are in which finger family on the standard row?", answers: ["Ring fingers", "Index fingers", "Thumbs"], correct: 0 },
+      { prompt: "Which home-row sequence is correctly grouped left to right?", answers: ["A, S, D, F", "F, D, S, A", "J, K, L, ;"], correct: 0 },
+      { prompt: "Which statement makes touch typing less efficient?", answers: ["Every key is found by looking down each time", "Hands return to anchors", "Finger groups have set ranges"], correct: 0 },
+    ];
   }
 
   if (unit.type === "order" && unit.items?.length > 1) {
@@ -782,29 +833,108 @@ function endCurrentGame(message, reason = "finished") {
   remainingSeconds = Math.max(0, remainingSeconds);
   gameTimeLeft.textContent = formatTime(remainingSeconds);
   if (reason === "time-up") {
+    if (units[currentUnit]?.type === "keys" && currentStage === 1) {
+      const requiredCatches = keyboardSpawnedDrops > 0
+        ? Math.ceil(keyboardSpawnedDrops * 0.7)
+        : 0;
+      if (requiredCatches > 0 && keyboardCaughtDrops >= requiredCatches) {
+        passCurrentLevel();
+        gameFeedback.textContent =
+          `Time is up! Challenge passed: ${keyboardCaughtDrops} of ${keyboardSpawnedDrops} letters caught (70% pass mark).`;
+        gameFeedback.className = "game-feedback success";
+        setGameControlState();
+        return;
+      }
+      levelFinished = true;
+      levelPassed = false;
+      gameEndReason = "quiz-failed";
+      gameRunning = false;
+      gamePaused = false;
+      stopCurrentGame();
+      gamePanel.classList.remove("paused", "playing");
+      showGameOverlay(
+        "Challenge failed — time is up!",
+        `You caught ${keyboardCaughtDrops} of ${keyboardSpawnedDrops} letters. The 70% pass mark is ${requiredCatches}. Press Retry to retake.`,
+        "⏳",
+        "↻ Retake"
+      );
+      gameFeedback.textContent =
+        `Challenge failed: ${keyboardCaughtDrops} of ${keyboardSpawnedDrops} letters caught (70% required).`;
+      gameFeedback.className = "game-feedback error";
+      setGameControlState();
+      return;
+    }
+    if (currentStage === 1) {
+      if (isTimedQuestionStage()) {
+        const unit = units[currentUnit];
+        const questionTotal = getQuizQuestionTotal(unit, currentStage);
+        const requiredCorrect = Math.ceil(questionTotal * 0.7);
+        if (questionTotal > 0 && currentScore >= requiredCorrect) {
+          passCurrentLevel();
+          gameFeedback.textContent =
+            `Time is up! Challenge passed: ${currentScore} of ${questionTotal} correct (70% pass mark).`;
+          gameFeedback.className = "game-feedback success";
+          setGameControlState();
+          return;
+        }
+        failQuizAttempt(
+          `Time ran out. You got ${currentScore} of ${questionTotal} correct; ${requiredCorrect} is required for the 70% pass mark.`
+        );
+        return;
+      }
+      if (currentScore >= currentGoal) {
+        passCurrentLevel();
+        gameFeedback.textContent = `Time is up! Challenge passed with ${currentScore} / ${currentGoal} points.`;
+        gameFeedback.className = "game-feedback success";
+        setGameControlState();
+        return;
+      }
+      levelFinished = true;
+      levelPassed = false;
+      gameEndReason = "quiz-failed";
+      gameRunning = false;
+      gamePaused = false;
+      stopCurrentGame();
+      gamePanel.classList.remove("paused", "playing");
+      showGameOverlay(
+        "Challenge failed — time is up!",
+        `You scored ${currentScore} / ${currentGoal}. Press Retry to retake this attempt.`,
+        "⏳",
+        "↻ Retake"
+      );
+      gameFeedback.textContent = `Challenge failed: ${currentScore} / ${currentGoal}. Retake required.`;
+      gameFeedback.className = "game-feedback error";
+      setGameControlState();
+      return;
+    }
+    if (isTimedQuestionStage()) {
+      const unit = units[currentUnit];
+      const questionTotal = getQuizQuestionTotal(unit, currentStage);
+      const requiredCorrect = Math.ceil(questionTotal * 0.7);
+      if (questionTotal > 0 && currentScore >= requiredCorrect) {
+        passCurrentLevel();
+        gameFeedback.textContent =
+          currentStage === 2
+            ? `Time is up! Quiz passed: ${currentScore} of ${questionTotal} correct (70% pass mark).`
+            : `Time is up! Challenge passed: ${currentScore} of ${questionTotal} correct (70% pass mark).`;
+        gameFeedback.className = "game-feedback success";
+        setGameControlState();
+        return;
+      }
+      failQuizAttempt(
+        currentStage === 2
+          ? `Time ran out. You got ${currentScore} of ${questionTotal} correct; ${requiredCorrect} is required for the 70% pass mark.`
+          : "The timer ran out. Press Retry to retake this attempt."
+      );
+      return;
+    }
     gameRunning = false;
     gamePaused = false;
     stopCurrentGame();
     gameBox.inert = true;
     gamePanel.classList.remove("paused", "playing");
-  }
-  if (reason === "time-up" && isChallengeStage()) {
     passCurrentLevel();
-    gameFeedback.textContent = `Time is up! You answered ${currentScore} questions correctly.`;
-    gameFeedback.className = "game-feedback success";
-    setGameControlState();
-    return;
-  }
-  if (reason === "time-up" && isTimedQuestionStage() && currentScore > 0) {
-    passCurrentLevel();
-    gameFeedback.textContent = `Time is up! You answered ${currentScore} questions correctly.`;
-    gameFeedback.className = "game-feedback success";
-    setGameControlState();
-    return;
-  }
-  if (reason === "time-up" && currentStage === 0 && currentScore >= currentGoal) {
-    passCurrentLevel();
-    gameFeedback.textContent = `Time is up! You scored ${currentScore} / ${currentGoal}.`;
+    gameFeedback.textContent = `Time is up! Stage complete with ${currentScore} points.`;
     gameFeedback.className = "game-feedback success";
     setGameControlState();
     return;
@@ -817,19 +947,31 @@ function endCurrentGame(message, reason = "finished") {
   gameBox.inert = true;
   gamePanel.classList.remove("paused");
   gamePanel.classList.remove("playing");
-  const overlayTitle = levelPassed ? "Level passed!" : reason === "out-of-lives" ? "Out of lives!" : "Game over!";
+  const quizAttempt = isTimedQuestionStage();
+  const overlayTitle = levelPassed
+    ? "Level passed!"
+    : quizAttempt
+      ? currentStage === 2 ? "Quiz failed!" : "Challenge failed!"
+      : reason === "out-of-lives" ? "Out of lives!" : "Game over!";
   const overlayMessage = levelPassed
     ? "Choose Next level, or retry this one."
+    : quizAttempt
+      ? "You ran out of lives. Press Retake to try this attempt again."
     : reason === "out-of-lives"
       ? "Tap Retry to try this level again."
       : "Press Play again to give it another go.";
-  showGameOverlay(overlayTitle, overlayMessage);
+  showGameOverlay(
+    overlayTitle,
+    overlayMessage,
+    quizAttempt ? "❌" : "🎮",
+    quizAttempt || reason === "out-of-lives" ? "↻ Retake" : "▶ Play again"
+  );
   gameFeedback.textContent = message;
   gameFeedback.className = "game-feedback";
   setGameControlState();
 }
 
-function showGameOverlay(title, message, emoji = "🎮") {
+function showGameOverlay(title, message, emoji = "🎮", playLabel = "▶ Start game") {
   gameBox.inert = false;
   const overlay = document.createElement("div");
   overlay.className = "game-overlay";
@@ -839,8 +981,19 @@ function showGameOverlay(title, message, emoji = "🎮") {
   const playButton = document.createElement("button");
   playButton.type = "button";
   playButton.className = "scene-play-button";
-  playButton.textContent = "▶ Start game";
-  playButton.addEventListener("click", () => gamePlayButton.click());
+  playButton.textContent = playLabel;
+  playButton.addEventListener("click", () => {
+    const isFinishedAction =
+      playLabel.startsWith("✓") ||
+      playLabel === "▶ Continue" ||
+      playLabel === "Close";
+    if (isFinishedAction) {
+      hideGameOverlay();
+      gameBox.inert = true;
+      return;
+    }
+    gamePlayButton.click();
+  });
   overlay.appendChild(playButton);
   gameBox.appendChild(overlay);
 }
@@ -992,8 +1145,8 @@ function completeCurrentStage(isNewBest = false) {
         console.error("Could not save Foundations progress.", error);
       }
       showCelebration(
-        "Level complete!",
-        "Practice, challenge and final quiz are finished.",
+        "Level passed!",
+        "Practice, challenge and final quiz passed.",
         "🎉"
       );
     }
@@ -1009,13 +1162,14 @@ function completeCurrentStage(isNewBest = false) {
   renderRoadmap();
   renderPracticeStages();
   showGameOverlay(
-    currentStage === 2 ? "Quiz complete!" : `${currentStage === 0 ? "Practice" : "Challenge"} complete!`,
+    currentStage === 2 ? "Quiz passed!" : `${currentStage === 0 ? "Practice" : "Challenge"} complete!`,
     currentStage === 2
       ? "You passed this level. Choose Next level when you're ready."
       : currentStage === 0
         ? "The harder Challenge is ready."
         : "Your final quiz is ready.",
-    currentStage === 2 ? "🎉" : "⭐"
+    currentStage === 2 ? "🎉" : "⭐",
+    currentStage === 2 ? "✓ Quiz passed" : "▶ Continue"
   );
   setGameControlState();
 }
@@ -1199,7 +1353,7 @@ function passCurrentLevel(isNewBest = false) {
   completeCurrentStage(isNewBest);
 
   gameFeedback.textContent = currentStage === 2
-    ? "Quiz complete! This level is fully passed."
+    ? "Quiz passed! This level is fully passed."
     : `Stage ${currentStage + 1} complete! The next stage is unlocked.`;
   gameFeedback.className = "game-feedback success";
 }
@@ -1260,120 +1414,186 @@ function drawShortcutGame(unit) {
   prompt.className = "shortcut-question";
   const visual = document.createElement("div");
   visual.className = "shortcut-visual";
-  const answers = document.createElement("div");
-  answers.className = "shortcut-answer-grid";
-  let activeQuestion = null;
+  const controls = document.createElement("div");
+  controls.className = "simulation-controls";
   header.append(missionType, missionCount);
-  activity.append(header, prompt, visual, answers);
+  activity.append(header, prompt, visual, controls);
   board.appendChild(activity);
 
-  const answerQuestion = (question, answerIndex, button) => {
+  const completeMission = () => {
     if (!gameRunning || levelFinished) return;
-    if (answerIndex === question[2]) {
-      quizIndex += 1;
-      addPoint("Treasure found! Mission complete.");
-      if (!levelFinished) renderQuestion();
-    } else {
-      button?.classList.add("wrong-answer");
-      loseLife("Not quite. Look at the clues and try again.");
-    }
+    quizIndex += 1;
+    addPoint("Treasure found! Mission complete.");
+    if (!levelFinished) renderMission();
   };
 
-  const renderQuestion = () => {
+  const failMission = (message) => {
+    if (!gameRunning || levelFinished) return;
+    loseLife(message);
+  };
+
+  const makeKey = (letter, handler) => {
+    const key = document.createElement("button");
+    key.type = "button";
+    key.className = "simulation-key";
+    key.textContent = letter;
+    key.addEventListener("click", handler);
+    return key;
+  };
+
+  const renderMission = () => {
     const sourceQuestion = questions[quizIndex % questions.length];
-    const shuffled = shuffleAnswers(sourceQuestion[1], sourceQuestion[2]);
-    const question = [...sourceQuestion];
-    question[1] = shuffled.answers;
-    question[2] = shuffled.correct;
-    activeQuestion = question;
-    const kind = question[3];
+    const kind = sourceQuestion[3];
+    const correctAnswer = sourceQuestion[1][sourceQuestion[2]];
     missionType.textContent = {
-      shortcut: "⌨️ SHORTCUT",
-      "top-row": "🔤 TOP-ROW KEYS",
-      menu: "🗂️ MENU MISSION",
+      shortcut: "⌨️ SHORTCUT STATION",
+      "top-row": "🔤 TOP-ROW LAB",
+      menu: "🗂️ WINDOW EXPLORER",
       mouse: "🖱️ MOUSE MISSION",
-      clipboard: "📋 CLIPBOARD",
-    }[kind];
+      clipboard: "📋 CLIPBOARD WORKBENCH",
+    }[kind] || "🎮 TREASURE MISSION";
     missionCount.textContent = `Mission ${(quizIndex % questions.length) + 1} of ${questions.length}`;
-    prompt.textContent = question[0];
     visual.className = `shortcut-visual ${kind}`;
     visual.replaceChildren();
+    controls.replaceChildren();
+    if (currentKeyHandler) document.removeEventListener("keydown", currentKeyHandler);
+    currentKeyHandler = null;
 
     if (kind === "top-row") {
-      const label = document.createElement("span");
-      label.textContent = "TOP ROW";
+      const target = /^([A-Z])(?:\b|\s)/.test(correctAnswer) ? correctAnswer.match(/^([A-Z])/)[1] : correctAnswer;
+      prompt.textContent = `Top-row lab: find and activate the ${target} key.`;
       const keyboard = document.createElement("div");
-      keyboard.className = "shortcut-keyboard";
+      keyboard.className = "simulation-keyboard";
       "QWERTYUIOP".split("").forEach((letter) => {
-        const key = document.createElement("kbd");
-        key.textContent = letter;
+        const key = makeKey(letter, () => letter === target ? completeMission() : failMission(`${letter} is not the target key.`));
         keyboard.appendChild(key);
       });
-      visual.append(label, keyboard);
+      visual.append(document.createTextNode("TOP ROW"), keyboard);
+      currentKeyHandler = (event) => {
+        if (!gameRunning || levelFinished) return;
+        const letter = event.key.toUpperCase();
+        if (letter === target) completeMission();
+        else if (/^[A-Z]$/.test(letter)) failMission(`${letter} is not the target key.`);
+      };
+      document.addEventListener("keydown", currentKeyHandler);
     } else if (kind === "menu") {
-      const desktop = document.createElement("div");
-      desktop.className = "shortcut-desktop";
-      desktop.innerHTML = "<span aria-hidden=\"true\">🖥️</span><strong>Project window</strong>";
+      const arrowParts = correctAnswer.split("→").map((part) => part.trim());
+      const targetMenu = arrowParts[0] || correctAnswer;
+      const targetAction = arrowParts[1];
+      prompt.textContent = targetAction
+        ? `Window explorer: open ${targetMenu}, then choose ${targetAction}.`
+        : `Window explorer: open the ${targetMenu} menu.`;
+      const windowFrame = document.createElement("div");
+      windowFrame.className = "simulation-window";
       const menuBar = document.createElement("div");
-      menuBar.className = "shortcut-menu-bar";
-      ["File", "Edit", "View"].forEach((menuName) => {
-        const menu = document.createElement("span");
-        menu.textContent = menuName;
-        menuBar.appendChild(menu);
-      });
-      visual.append(desktop, menuBar);
-    } else if (kind === "mouse") {
-      const desktop = document.createElement("div");
-      desktop.className = "shortcut-desktop mouse-desktop";
-      desktop.innerHTML = "<span aria-hidden=\"true\">🖼️</span><span aria-hidden=\"true\">📁</span><strong>My project files</strong>";
-      visual.appendChild(desktop);
-    } else if (kind === "clipboard") {
-      const clipboard = document.createElement("div");
-      clipboard.className = "clipboard-demo";
-      clipboard.innerHTML = "<span aria-hidden=\"true\">📝</span><strong>Selected text</strong><span aria-hidden=\"true\">➡️</span><span aria-hidden=\"true\">📋</span>";
-      visual.appendChild(clipboard);
-    } else {
-      const icon = document.createElement("span");
-      icon.className = "shortcut-big-icon";
-      icon.textContent = "🗝️";
-      const caption = document.createElement("strong");
-      caption.textContent = "Choose the key combo";
-      visual.append(icon, caption);
-    }
-
-    answers.replaceChildren();
-    answers.className = `shortcut-answer-grid ${kind}`;
-    question[1].forEach((answer, answerIndex) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = `shortcut-answer ${kind}`;
-      if (kind === "shortcut") {
-        answer.split(" + ").forEach((part) => {
-          const key = document.createElement("kbd");
-          key.textContent = part;
-          button.appendChild(key);
+      menuBar.className = "simulation-menu-bar";
+      ["File", "Edit", "View", "Help"].forEach((menuName) => {
+        const menuButton = document.createElement("button");
+        menuButton.type = "button";
+        menuButton.textContent = menuName;
+        menuButton.addEventListener("click", () => {
+          if (menuName !== targetMenu) {
+            failMission(`${menuName} is not the menu this mission needs.`);
+            return;
+          }
+          const existing = windowFrame.querySelector(".simulation-menu-dropdown");
+          existing?.remove();
+          if (!targetAction) {
+            completeMission();
+            return;
+          }
+          const dropdown = document.createElement("div");
+          dropdown.className = "simulation-menu-dropdown";
+          [targetAction, "Cancel"].forEach((action) => {
+            const actionButton = document.createElement("button");
+            actionButton.type = "button";
+            actionButton.textContent = action;
+            actionButton.addEventListener("click", () => action === targetAction
+              ? completeMission()
+              : failMission("Choose the action named in the mission."));
+            dropdown.appendChild(actionButton);
+          });
+          windowFrame.appendChild(dropdown);
         });
+        menuBar.appendChild(menuButton);
+      });
+      windowFrame.append(menuBar, Object.assign(document.createElement("div"), { className: "simulation-window-page", textContent: "My Project" }));
+      visual.appendChild(windowFrame);
+    } else if (kind === "mouse") {
+      const text = sourceQuestion[0];
+      if (/double-click/i.test(text)) {
+        prompt.textContent = "Desktop mission: open the project by double-clicking the file.";
+        const file = document.createElement("button");
+        file.type = "button";
+        file.className = "simulation-desktop-file";
+        file.innerHTML = "<span>📁</span><strong>My Project</strong>";
+        file.addEventListener("dblclick", completeMission);
+        file.addEventListener("click", () => failMission("That is a double-click mission. Try two quick clicks."));
+        visual.appendChild(file);
+      } else if (/drag across/i.test(text)) {
+        prompt.textContent = "Desktop mission: drag across the sentence to select it.";
+        const sentence = document.createElement("div");
+        sentence.className = "simulation-draggable-text";
+        sentence.textContent = "My robot story";
+        let dragging = false;
+        sentence.addEventListener("pointerdown", () => { dragging = true; sentence.classList.add("selected"); });
+        sentence.addEventListener("pointerup", () => {
+          if (dragging) completeMission();
+          dragging = false;
+        });
+        visual.appendChild(sentence);
       } else {
-        button.textContent = answer;
+        prompt.textContent = "Desktop mission: click once to select the project file.";
+        const file = document.createElement("button");
+        file.type = "button";
+        file.className = "simulation-desktop-file";
+        file.innerHTML = "<span>📄</span><strong>Project file</strong>";
+        file.addEventListener("click", completeMission);
+        visual.appendChild(file);
       }
-      button.addEventListener("click", () => answerQuestion(question, answerIndex, button));
-      answers.appendChild(button);
-    });
+    } else if (kind === "clipboard") {
+      prompt.textContent = "Clipboard workbench: select the text, copy it, then paste it into the destination.";
+      visual.innerHTML = "<div class=\"clipboard-source\">Selected text: <strong>Moon mission</strong></div><div class=\"clipboard-destination\">Drop zone</div>";
+      let copied = false;
+      const copyButton = document.createElement("button");
+      copyButton.type = "button";
+      copyButton.textContent = "📋 Copy";
+      copyButton.addEventListener("click", () => {
+        copied = true;
+        visual.querySelector(".clipboard-source")?.classList.add("copied");
+        prompt.textContent = "Copied! Now paste it into the destination.";
+      });
+      const pasteButton = document.createElement("button");
+      pasteButton.type = "button";
+      pasteButton.textContent = "Paste here";
+      pasteButton.addEventListener("click", () => copied ? completeMission() : failMission("Copy the source text before pasting."));
+      controls.append(copyButton, pasteButton);
+    } else if (kind === "shortcut") {
+      const shortcutKey = correctAnswer.match(/([A-Za-z])$/)?.[1]?.toUpperCase();
+      const shortcutName = {
+        C: "Copy", V: "Paste", S: "Save", Z: "Undo", A: "Select all", X: "Cut",
+      }[shortcutKey] || "shortcut";
+      prompt.textContent = `Shortcut station: perform ${shortcutName} using Ctrl/Cmd and ${shortcutKey}.`;
+      visual.innerHTML = `<div class="shortcut-machine"><span>⌨️</span><strong>${shortcutName} console</strong></div>`;
+      const keyButton = makeKey(shortcutKey, () => completeMission());
+      keyButton.classList.add("shortcut-key-target");
+      controls.append(keyButton);
+      currentKeyHandler = (event) => {
+        if (!gameRunning || levelFinished) return;
+        if ((event.ctrlKey || event.metaKey) && event.key.toUpperCase() === shortcutKey) {
+          event.preventDefault();
+          completeMission();
+        }
+      };
+      document.addEventListener("keydown", currentKeyHandler);
+    }
   };
-
-  currentKeyHandler = (event) => {
-    if (!gameRunning || levelFinished) return;
-    const question = activeQuestion;
-    if (!question) return;
-    if (question[3] !== "top-row") return;
-    const answerIndex = question[1].findIndex((answer) => answer === event.key.toUpperCase());
-    if (answerIndex >= 0) answerQuestion(question, answerIndex);
-  };
-  document.addEventListener("keydown", currentKeyHandler);
-  renderQuestion();
+  renderMission();
 }
 
 function drawKeyboardGame(unit) {
+  keyboardSpawnedDrops = 0;
+  keyboardCaughtDrops = 0;
   const targets = getStageItems(unit.targets);
   const board = makeGameShell(
     currentStage === 1
@@ -1425,6 +1645,7 @@ function drawKeyboardGame(unit) {
   const fruitCount = isNumberGame ? 1 : difficultySettings[getEffectiveDifficulty()].fruitCount;
   const spawn = () => {
     if (!gameRunning || levelFinished) return;
+    keyboardSpawnedDrops += 1;
     const token = document.createElement("div");
     const letter = targets[Math.floor(Math.random() * targets.length)];
     const pictures = unit.characters || unit.icons;
@@ -1491,6 +1712,7 @@ function drawKeyboardGame(unit) {
     matchingToken.dataset.caught = "true";
     matchingToken.classList.add("caught");
     window.setTimeout(() => matchingToken.remove(), 150);
+    keyboardCaughtDrops += 1;
     addPoint(unit.characters ? `${icon} rescued! Nice typing!` : `${icon} Great catch!`);
     if (!levelFinished) spawn();
   };
@@ -1777,17 +1999,29 @@ function drawMouseQuestGame(unit) {
 
 function drawQuizGame(unit) {
   const questions = getStageItems(unit.questions);
-  const board = makeGameShell("Pick the right answer. Correct answers add points.");
+  const board = makeGameShell("Become the bug detective: investigate each clue and choose the fix.");
   const questionArea = document.createElement("div");
   questionArea.className = "unit-quiz";
   board.appendChild(questionArea);
+  quizIndex = 0;
   const renderQuestion = () => {
-    const sourceQuestion = questions[quizIndex % questions.length];
+    if (quizIndex >= questions.length) {
+      passCurrentLevel();
+      return;
+    }
+    const sourceQuestion = questions[quizIndex];
     const shuffled = shuffleAnswers(sourceQuestion[1], sourceQuestion[2]);
     const question = [...sourceQuestion];
     question[1] = shuffled.answers;
     question[2] = shuffled.correct;
     questionArea.replaceChildren();
+    const missionHeader = document.createElement("div");
+    missionHeader.className = "quiz-mission-header";
+    const missionBadge = document.createElement("span");
+    missionBadge.textContent = "🔍 Bug detective";
+    const missionCount = document.createElement("strong");
+    missionCount.textContent = `${quizIndex + 1} / ${questions.length}`;
+    missionHeader.append(missionBadge, missionCount);
     const prompt = document.createElement("h4");
     prompt.textContent = question[0];
     const options = document.createElement("div");
@@ -1810,22 +2044,114 @@ function drawQuizGame(unit) {
       });
       options.appendChild(button);
     });
-    questionArea.append(prompt, options);
+    questionArea.append(missionHeader, prompt, options);
   };
   renderQuestion();
 }
 
 function drawChallengeQuiz(unit) {
-  drawQuestionStage(
-    getChallengeQuestions(unit),
-    "Challenge: answer each new, harder question once. The selected timer sets the round length."
-  );
+  if (unit.type === "quiz") {
+    drawBugFixSimulation(unit);
+    return;
+  }
+
+  const renderers = {
+    shortcut: drawShortcutGame,
+    keys: drawKeyboardGame,
+    target: drawTargetGame,
+    drag: drawDragGame,
+    "mouse-quest": drawMouseQuestGame,
+    word: drawWordGame,
+    order: drawOrderGame,
+    memory: drawMemoryGame,
+    draw: drawBadgeGame,
+  };
+  const renderer = renderers[unit.type];
+  if (renderer) {
+    renderer(unit);
+  } else {
+    drawQuestionStage(
+      getChallengeQuestions(unit),
+      "Activity challenge: complete the interactive task."
+    );
+  }
+}
+
+function drawBugFixSimulation(unit) {
+  const board = makeGameShell("Bug repair lab: move the correct block into each broken slot, then run the project.");
+  const lab = document.createElement("div");
+  lab.className = "bug-repair-lab";
+  const scenarios = [
+    { title: "Character won't move", missing: "Move 10 steps", blocks: ["Move 10 steps", "Change backdrop", "Play sound"] },
+    { title: "Nothing starts", missing: "When green flag clicked", blocks: ["When green flag clicked", "When project closes", "Say hello"] },
+    { title: "Score resets incorrectly", missing: "Set score to 0", blocks: ["Set score to 0", "Change score by 10", "Hide score"] },
+  ];
+  let scenarioIndex = 0;
+
+  const renderScenario = () => {
+    lab.replaceChildren();
+    if (scenarioIndex >= scenarios.length) {
+      passCurrentLevel();
+      return;
+    }
+    const scenario = scenarios[scenarioIndex];
+    const title = document.createElement("h4");
+    title.textContent = `${scenario.title} — Repair ${scenarioIndex + 1} of ${scenarios.length}`;
+    const workspace = document.createElement("div");
+    workspace.className = "bug-project-workspace";
+    const stage = document.createElement("div");
+    stage.className = "bug-project-stage";
+    stage.innerHTML = "<span aria-hidden=\"true\">🤖</span><strong>Project preview</strong>";
+    const slot = document.createElement("button");
+    slot.type = "button";
+    slot.className = "bug-empty-slot";
+    slot.textContent = "Drop/choose the missing block";
+    const blockTray = document.createElement("div");
+    blockTray.className = "bug-block-tray";
+    scenario.blocks.forEach((blockText) => {
+      const block = document.createElement("button");
+      block.type = "button";
+      block.className = "bug-code-block";
+      block.textContent = blockText;
+      block.addEventListener("click", () => {
+        if (!gameRunning || levelFinished) return;
+        if (blockText === scenario.missing) {
+          slot.textContent = blockText;
+          slot.classList.add("filled");
+          block.classList.add("placed");
+          block.disabled = true;
+          const runButton = document.createElement("button");
+          runButton.type = "button";
+          runButton.className = "bug-run-button";
+          runButton.textContent = "▶ Run repaired project";
+          runButton.addEventListener("click", () => {
+            if (!gameRunning || levelFinished) return;
+            scenarioIndex += 1;
+            quizIndex += 1;
+            addPoint("Bug repaired and project ran!");
+            if (!levelFinished) renderScenario();
+          });
+          lab.querySelector(".bug-run-button")?.remove();
+          lab.appendChild(runButton);
+        } else {
+          block.classList.add("wrong-answer");
+          loseLife("That block does not fix this bug.");
+        }
+      });
+      blockTray.appendChild(block);
+    });
+    workspace.append(stage, slot);
+    lab.append(title, workspace, blockTray);
+  };
+  board.appendChild(lab);
+  quizIndex = 0;
+  renderScenario();
 }
 
 function drawStageQuiz(unit) {
   drawQuestionStage(
     getReviewQuestions(unit),
-    "Final quiz: answer the whole-level questions once. The selected timer sets the round length."
+    "Final keyboard reasoning round: solve the whole-level challenges once. The timer sets the round length."
   );
 }
 
@@ -1836,17 +2162,53 @@ function drawQuestionStage(questions, instruction) {
   board.appendChild(quizArea);
 
   quizIndex = 0;
-  const renderQuestion = () => {
-    quizArea.replaceChildren();
-    if (quizIndex >= questions.length) {
+  const finishOnCompletion = questions.length >= 12;
+  let quizFinished = false;
+  const finishQuiz = () => {
+    if (quizFinished) return;
+    quizFinished = true;
+    const requiredCorrect = Math.ceil(questions.length * 0.7);
+    stopCountdown();
+    if (questions.length > 0 && currentScore >= requiredCorrect) {
       passCurrentLevel();
+    } else {
+      failQuizAttempt(
+        questions.length > 0
+          ? `You got ${currentScore} of ${questions.length} correct; ${requiredCorrect} is required for the 70% pass mark.`
+          : "There are no questions in this round."
+      );
+    }
+  };
+  const renderQuestion = () => {
+    if (quizFinished) return;
+    quizArea.replaceChildren();
+    if (!questions.length || quizIndex >= questions.length) {
+      if (finishOnCompletion) {
+        finishQuiz();
+      } else {
+        const requiredCorrect = Math.ceil(questions.length * 0.7);
+        if (questions.length > 0 && currentScore >= requiredCorrect) {
+          passCurrentLevel();
+        } else {
+          failQuizAttempt(
+            `You got ${currentScore} of ${questions.length} correct; ${requiredCorrect} is required for the 70% pass mark.`
+          );
+        }
+      }
       return;
     }
     const sourceQuestion = questions[quizIndex];
     const shuffled = shuffleAnswers(sourceQuestion.answers, sourceQuestion.correct);
     const question = { ...sourceQuestion, ...shuffled };
+    const missionHeader = document.createElement("div");
+    missionHeader.className = "quiz-mission-header";
+    const missionBadge = document.createElement("span");
+    missionBadge.textContent = "⚡ Think it through";
+    const missionCount = document.createElement("strong");
+    missionCount.textContent = `${quizIndex + 1} / ${questions.length}`;
+    missionHeader.append(missionBadge, missionCount);
     const prompt = document.createElement("h4");
-    prompt.textContent = `Question ${quizIndex + 1} of ${currentGoal}`;
+    prompt.textContent = "Choose the strongest answer";
     const title = document.createElement("p");
     title.className = "stage-prompt";
     title.textContent = question.prompt;
@@ -1862,7 +2224,11 @@ function drawQuestionStage(questions, instruction) {
         if (answerIndex === question.correct) {
           quizIndex += 1;
           addPoint("Correct! Quiz question complete.");
-          if (!levelFinished) renderQuestion();
+          if (finishOnCompletion && quizIndex >= questions.length) {
+            finishQuiz();
+          } else if (!levelFinished) {
+            renderQuestion();
+          }
         } else {
           button.classList.add("wrong-answer");
           loseLife("Not quite. Review the question and try again.");
@@ -1870,7 +2236,7 @@ function drawQuestionStage(questions, instruction) {
       });
       options.appendChild(button);
     });
-    quizArea.append(prompt, title, options);
+    quizArea.append(missionHeader, prompt, title, options);
   };
   renderQuestion();
 }
@@ -1879,8 +2245,8 @@ function drawWordGame(unit) {
   const words = getStageItems(unit.words);
   const board = makeGameShell(
     unit.characters
-      ? "Pick a rocket buddy, type the number of characters shown, and launch!"
-      : "Type the same number of characters shown. Spelling is not scored."
+      ? "Pick a rocket buddy, spell the displayed word correctly, and launch!"
+      : "Spell the displayed word correctly."
   );
   if (unit.characters) {
     drawBuddyWordGame(unit, board, words);
@@ -1893,7 +2259,7 @@ function drawWordGame(unit) {
   input.className = "word-input";
   input.type = "text";
   input.autocomplete = "off";
-  input.setAttribute("aria-label", "Type the number of characters shown");
+  input.setAttribute("aria-label", "Type the displayed word");
   const submit = document.createElement("button");
   submit.type = "button";
   submit.className = "action-button";
@@ -1902,7 +2268,7 @@ function drawWordGame(unit) {
     const word = words[wordIndex % words.length];
     wordCard.replaceChildren();
     const label = document.createElement("span");
-    label.textContent = `Type ${word.length} characters`;
+    label.textContent = "Spell this word";
     const wordText = document.createElement("strong");
     wordText.textContent = word;
     wordCard.append(label, wordText);
@@ -1912,12 +2278,17 @@ function drawWordGame(unit) {
   };
   input.addEventListener("input", () => {
     if (!gameRunning || levelFinished) return;
-    submit.disabled = input.value.length < Number(input.maxLength);
+    submit.disabled = input.value.length === 0;
   });
   submit.addEventListener("click", () => {
-    if (!gameRunning || input.value.length < Number(input.maxLength) || levelFinished) return;
+    if (!gameRunning || levelFinished) return;
+    const word = words[wordIndex % words.length];
+    if (input.value.toUpperCase() !== word) {
+      loseLife("That spelling is not quite right. Check the word and try again.");
+      return;
+    }
     wordIndex += 1;
-    addPoint("Rocket launched!");
+    addPoint("Correct spelling! Rocket launched!");
     if (!levelFinished) {
       updateWord();
       input.focus();
@@ -1956,7 +2327,7 @@ function drawBuddyWordGame(unit, board, words) {
   input.className = "word-input";
   input.type = "text";
   input.autocomplete = "off";
-  input.setAttribute("aria-label", "Type the number of characters shown");
+  input.setAttribute("aria-label", "Spell the displayed word");
   const fuelProgress = document.createElement("div");
   fuelProgress.className = "word-fuel-progress";
   fuelProgress.setAttribute("role", "progressbar");
@@ -2008,9 +2379,16 @@ function drawBuddyWordGame(unit, board, words) {
     wordCard.replaceChildren();
     const label = document.createElement("span");
     label.textContent = `${word.length} characters to fuel the rocket`;
-    const wordText = document.createElement("strong");
-    wordText.textContent = word;
-    wordCard.append(label, wordText);
+    const characters = document.createElement("div");
+    characters.className = "word-character-list";
+    characters.setAttribute("aria-label", `Characters: ${word.split("").join(", ")}`);
+    [...word].forEach((letter) => {
+      const character = document.createElement("span");
+      character.className = "word-character";
+      character.textContent = letter;
+      characters.appendChild(character);
+    });
+    wordCard.append(label, characters);
     input.value = "";
     input.maxLength = word.length;
     fuelProgress.setAttribute("aria-valuemax", String(word.length));
@@ -2018,33 +2396,42 @@ function drawBuddyWordGame(unit, board, words) {
     fuelFill.style.width = "0%";
     fuelLabel.textContent = `0 / ${word.length} characters`;
     submit.disabled = true;
-    updateCharacter(`Type any ${word.length} characters. Spelling is not scored!`);
+    updateCharacter(`Spell “${word}” exactly, then launch!`);
   };
 
   input.addEventListener("input", () => {
     if (!gameRunning || levelFinished) return;
     const word = words[wordIndex % words.length];
-    const typed = Math.min(input.value.length, word.length);
-    fuelProgress.setAttribute("aria-valuenow", String(typed));
-    fuelFill.style.width = `${(typed / word.length) * 100}%`;
-    fuelLabel.textContent = `${typed} / ${word.length} characters`;
-    submit.disabled = typed < word.length;
-    if (typed === word.length) {
-      updateCharacter("Fuel ready! Press Launch rocket!");
+    const typed = input.value.toUpperCase();
+    const matchingCharacters = [...word].reduce(
+      (count, letter, index) => count + (typed[index] === letter ? 1 : 0),
+      0
+    );
+    fuelProgress.setAttribute("aria-valuenow", String(matchingCharacters));
+    fuelFill.style.width = `${(matchingCharacters / word.length) * 100}%`;
+    fuelLabel.textContent = `${matchingCharacters} / ${word.length} letters correct`;
+    submit.disabled = input.value.length === 0;
+    if (typed === word) {
+      updateCharacter("Perfect spelling! Press Launch rocket!");
     } else {
-      updateCharacter(`${word.length - typed} more to go. You can do it!`);
+      updateCharacter("Check each letter and keep spelling!");
     }
   });
 
   submit.addEventListener("click", () => {
-    if (!gameRunning || input.value.length < Number(input.maxLength) || levelFinished) return;
+    if (!gameRunning || levelFinished) return;
+    const word = words[wordIndex % words.length];
+    if (input.value.toUpperCase() !== word) {
+      loseLife("That spelling is not quite right. Check the word and try again.");
+      return;
+    }
     const character = unit.characters[selectedCharacter];
     wordIndex += 1;
     spotlight.classList.remove("launching");
     void spotlight.offsetWidth;
     spotlight.classList.add("launching");
-    updateCharacter(`${character.name} blasted off! Great typing!`);
-    addPoint(`${character.name} blasted off!`);
+    updateCharacter(`${character.name} blasted off! Great spelling!`);
+    addPoint(`${character.name} blasted off! Correct spelling!`);
     if (!levelFinished) {
       updateWord();
       input.focus();

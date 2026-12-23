@@ -1,109 +1,132 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui-mode="balanced">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Build computer confidence with playful, self-paced typing, mouse and file activities for kids."
-    />
-    <title>BuildWithZayn — Learn by making</title>
+    <meta name="description" content="Build computer confidence and make real projects with BuildWithZayn." />
+    <title>BuildWithZayn — Make it. Try it. Share it.</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Patrick+Hand&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <div class="page-shell">
-      <header class="site-header">
-        <a class="brand" href="index.html" aria-label="BuildWithZayn home">
-          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
-          <span>BuildWithZayn</span>
-        </a>
-        <a class="header-link" href="pages/curriculum.html">
-          Curriculum <span aria-hidden="true">→</span>
-        </a>
-      </header>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="BuildWithZayn home">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span>BuildWithZayn</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="pages/curriculum.html">Build Levels</a>
+        <a href="#made">Projects</a>
+        <a href="#parents">For Parents</a>
+      </nav>
+      <a class="nav-cta" href="pages/foundations.html">Start building <span aria-hidden="true">→</span></a>
+      <label class="mode-picker">
+        <span class="sr-only">Choose interface mode</span>
+        <select id="uiMode" aria-label="Choose interface mode">
+          <option value="fun">Fun</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="pro">Pro</option>
+        </select>
+      </label>
+    </header>
 
-      <main>
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-copy">
-            <p class="eyebrow"><span aria-hidden="true"></span> A friendly place to start</p>
-            <h1 id="hero-title">Learn the little things that make <em>big ideas</em> possible.</h1>
-            <p class="hero-description">
-              Build confidence with typing, mouse skills and computer basics through playful,
-              hands-on practice.
-            </p>
-            <a class="primary-link" href="pages/foundations.html">
-              Start practicing <span aria-hidden="true">→</span>
-            </a>
-            <p class="hero-note">Go at your own pace. Every small win counts.</p>
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> Coding workshops for ages 6–16</p>
+          <h1 id="hero-title">Make it. Try it.<br /><em>Share it.</em></h1>
+          <p class="hero-description">Learn by making things that work—from your first keyboard mission to a project you can publish.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="pages/foundations.html">Start building <span aria-hidden="true">→</span></a>
+            <a class="secondary-link" href="#made">See what kids made</a>
           </div>
+        </div>
+        <div class="code-loop" aria-label="Code to result preview">
+          <div class="code-pane">
+            <div class="window-bar"><i></i><i></i><i></i><span>starter.js</span></div>
+            <pre><code><span class="code-pink">let</span> rocket = <span class="code-blue">ready</span>;
 
-          <div class="practice-card" aria-label="A preview of keyboard practice">
-            <div class="card-topline">
-              <span class="card-label">YOUR FIRST MINI-MISSION</span>
-              <span class="sparkle" aria-hidden="true">✦</span>
-            </div>
-            <div class="key-preview" aria-hidden="true">
-              <span class="key key-muted">A</span>
-              <span class="key key-muted">S</span>
-              <span class="key key-muted">D</span>
-              <span class="key key-target">F</span>
-              <span class="key key-muted">J</span>
-              <span class="key key-muted">K</span>
-              <span class="key key-muted">L</span>
-            </div>
-            <p class="mission-title">Find your home row</p>
-            <p class="mission-caption">Type a letter. Catch a star. Keep going.</p>
-            <div class="mission-progress" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <span class="card-doodle" aria-hidden="true">✳</span>
+rocket.fly(<span class="code-yellow">3</span>);
+<span class="code-pink">show</span>(<span class="code-green">"We made it!"</span>);</code></pre>
           </div>
-        </section>
+          <div class="result-pane">
+            <span class="live-dot">LIVE</span>
+            <div class="rocket" aria-hidden="true">🚀</div>
+            <strong>We made it!</strong>
+          </div>
+        </div>
+      </section>
 
-        <section class="essentials" aria-labelledby="essentials-title">
-          <div class="essentials-heading">
-            <p class="eyebrow"><span aria-hidden="true"></span> Start with the essentials</p>
-            <h2 id="essentials-title">Practice real computer skills.</h2>
+      <section class="levels" id="levels" aria-labelledby="levels-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span aria-hidden="true"></span> Choose a starting point</p>
+            <h2 id="levels-title">Pick your build level.</h2>
           </div>
-          <div class="skill-list">
-            <a class="skill" href="pages/foundations.html" aria-label="Practice typing">
-              <span class="skill-icon typing-icon" aria-hidden="true">⌨</span>
-              <div>
-                <h3>Typing</h3>
-                <p>Get to know the keys, one letter at a time.</p>
-              </div>
-            </a>
-            <a class="skill" href="pages/foundations.html" aria-label="Practice mouse skills">
-              <span class="skill-icon mouse-icon" aria-hidden="true">↖</span>
-              <div>
-                <h3>Mouse skills</h3>
-                <p>Build confidence with clicking and aiming.</p>
-              </div>
-            </a>
-            <a class="skill" href="pages/foundations.html" aria-label="Practice files and computer basics">
-              <span class="skill-icon files-icon" aria-hidden="true">▰</span>
-              <div>
-                <h3>Files &amp; basics</h3>
-                <p>Learn how to save, find and organize your work.</p>
-              </div>
-            </a>
-          </div>
-        </section>
-      </main>
+          <p>Follow the path or jump into the level that fits.</p>
+        </div>
+        <div class="level-strip">
+          <a class="level-card featured" href="pages/foundations.html">
+            <span class="level-number">Level 0</span><strong>Foundations</strong><small>Ages 6–8</small>
+            <div class="tool-icons">⌨️ 🖱️ 📁</div><div class="progress-ring">75%</div>
+          </a>
+          <a class="level-card" href="pages/curriculum.html"><span class="level-number">Level 1</span><strong>First Encounters</strong><small>Ages 6–9</small><div class="tool-icons">ScratchJr · Kodu</div><div class="progress-ring">0%</div></a>
+          <a class="level-card" href="pages/curriculum.html"><span class="level-number">Level 2</span><strong>Block Building</strong><small>Ages 8–11</small><div class="tool-icons">Scratch · Canva</div><div class="progress-ring">0%</div></a>
+          <a class="level-card" href="pages/curriculum.html"><span class="level-number">Level 3</span><strong>Web &amp; Text Bridge</strong><small>Ages 10–12</small><div class="tool-icons">HTML · CSS · GitHub</div><div class="progress-ring">0%</div></a>
+          <a class="level-card" href="pages/curriculum.html"><span class="level-number">Level 4</span><strong>Text Fluency</strong><small>Ages 11–14</small><div class="tool-icons">JS · p5.js · Python</div><div class="progress-ring">0%</div></a>
+          <a class="level-card" href="pages/curriculum.html"><span class="level-number">Level 5</span><strong>Specialization</strong><small>Ages 13–16</small><div class="tool-icons">AI · Apps · Data</div><div class="progress-ring">0%</div></a>
+        </div>
+      </section>
 
-      <footer class="site-footer">
-        <a class="brand footer-brand" href="index.html">
-          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
-          <span>BuildWithZayn</span>
-        </a>
-        <p>Make it. Try it. Share it.</p>
-      </footer>
-    </div>
+      <section class="activity-grid" aria-labelledby="activity-title">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span aria-hidden="true"></span> Learn by doing</p><h2 id="activity-title">Tiny missions. Real skills.</h2></div>
+        </div>
+        <article class="activity-card typing-preview"><div class="activity-icon">⌨️</div><h3>Typing drill</h3><p>Catch the letter before it lands.</p><div class="mini-keys"><kbd>A</kbd><kbd>S</kbd><kbd class="hot">D</kbd><kbd>F</kbd></div></article>
+        <article class="activity-card drag-preview"><div class="activity-icon">↗</div><h3>Drag &amp; drop</h3><p>Put every project piece where it belongs.</p><div class="mini-drag"><span>🌟</span><span class="folder">Pictures</span></div></article>
+        <article class="activity-card parsons-preview"><div class="activity-icon">▥</div><h3>Parsons puzzle</h3><p>Arrange the steps into the right order.</p><ol><li>Pick character</li><li>Move 10 steps</li><li>Say hello</li></ol></article>
+        <article class="activity-card predict-preview"><div class="activity-icon">▶</div><h3>Predict &amp; run</h3><p>Guess the output, then test it.</p><pre>score = 2 + 3
+print(score)</pre><strong>→ 5</strong></article>
+        <article class="activity-card stepper-preview"><div class="activity-icon">1–2–3</div><h3>Code stepper</h3><p>Step through the logic, one line at a time.</p><div class="steps"><span>1</span><span>2</span><span class="active">3</span></div></article>
+        <article class="activity-card quiz-preview"><div class="activity-icon">?</div><h3>Quick quiz</h3><p>Check what stuck.</p><div class="mini-options"><button>Loop</button><button>Folder</button></div></article>
+      </section>
+
+      <section class="showcase" id="made" aria-labelledby="made-title">
+        <div class="section-heading"><div><p class="eyebrow"><span aria-hidden="true"></span> Made by kids</p><h2 id="made-title">Projects worth sharing.</h2></div></div>
+        <div class="project-strip">
+          <article><div class="project-art rocket-art">🚀</div><h3>Moon Dash</h3><p>Scratch game · Age 9</p><a href="#">Live project ↗</a></article>
+          <article><div class="project-art planet-art">🪐</div><h3>Planet Explorer</h3><p>HTML/CSS · Age 11</p><a href="#">Live project ↗</a></article>
+          <article><div class="project-art badge-art">★</div><h3>Pixel Badge</h3><p>Digital art · Age 7</p><a href="#">Live project ↗</a></article>
+        </div>
+      </section>
+
+      <section class="parents" id="parents" aria-labelledby="parents-title">
+        <div class="section-heading"><div><p class="eyebrow"><span aria-hidden="true"></span> For parents</p><h2 id="parents-title">A clear path, not endless screen time.</h2></div></div>
+        <div class="parent-grid">
+          <article><span>Week 03</span><h3>Weekly updates</h3><p>Know what is being practiced and what to celebrate.</p></article>
+          <article><span>Safe by design</span><h3>Privacy and safety</h3><p>Kid-friendly spaces, clear boundaries and no public profiles for young learners.</p></article>
+          <article><span>Portfolio</span><h3>What they take home</h3><p>Saved projects, earned badges and a running record of real progress.</p></article>
+        </div>
+      </section>
+
+      <section class="final-cta">
+        <p>Ready for the next small win?</p>
+        <h2>Make something real today.</h2>
+        <a class="primary-link" href="pages/foundations.html">Start building <span aria-hidden="true">→</span></a>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>BuildWithZayn</span></a>
+      <p>Make it. Try it. Share it.</p>
+      <div><a href="mailto:hello@buildwithzayn.com">Email</a><a href="https://wa.me/" rel="noopener">WhatsApp</a></div>
+    </footer>
+    <script>
+      document.getElementById("uiMode").addEventListener("change", (event) => {
+        document.documentElement.dataset.uiMode = event.target.value;
+      });
+    </script>
   </body>
 </html>
